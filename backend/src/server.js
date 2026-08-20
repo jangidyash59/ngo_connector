@@ -11,6 +11,7 @@ import authRoutes from './routes/authRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import geoRoutes from './routes/geoRoutes.js';
 import ngoRoutes from './routes/ngoRoutes.js';
+import volunteerRoutes from './routes/volunteerRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -64,6 +65,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/ngo', ngoRoutes);
+app.use('/api/volunteer', volunteerRoutes);
 
 // Welcome route
 app.get('/', (req, res) => {
