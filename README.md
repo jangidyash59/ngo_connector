@@ -171,26 +171,50 @@ REACT_APP_SOCKET_URL=http://localhost:5000
 ### NGO Endpoints
 - `GET /api/ngo/dashboard` - Dashboard metrics
 - `POST /api/ngo/needs` - Create need
-- `GET /api/ngo/needs` - Get all needs
+- `GET /api/ngo/needs` - Get all needs (with filtering, sorting, pagination)
+- `GET /api/ngo/needs/:id` - Get need detail
 - `PUT /api/ngo/needs/:id` - Update need
 - `DELETE /api/ngo/needs/:id` - Delete need
-- `GET /api/ngo/assignments` - Get assignments
-- `POST /api/ngo/documents` - Upload document
+- `GET /api/ngo/assignments` - Get assignments (filterable by status, urgency)
+- `PUT /api/ngo/assignments/:id` - Update assignment status
+- `GET /api/ngo/analytics` - Analytics dashboard (with date filtering)
+- `POST /api/ngo/notifications` - Get notifications
+- `PUT /api/ngo/notifications/:id/read` - Mark notification as read
 
 ### Volunteer Endpoints
-- `GET /api/volunteer/needs` - Browse needs
-- `POST /api/volunteer/apply/:needId` - Apply to need
+- `GET /api/volunteer/needs` - Browse needs (with search, filter, proximity)
+- `GET /api/volunteer/needs/:id` - Get need detail
+- `POST /api/volunteer/needs/:id/apply` - Apply to need
+- `POST /api/volunteer/needs/:id/decline` - Decline need
 - `GET /api/volunteer/tasks` - Get my tasks
+- `GET /api/volunteer/tasks/:id` - Get task detail
+- `PUT /api/volunteer/tasks/:id/status` - Update task status
+- `GET /api/volunteer/profile` - Get profile
 - `PUT /api/volunteer/profile` - Update profile
-- `POST /api/volunteer/task/:id/status` - Update task status
+- `GET /api/volunteer/notifications` - Get notifications
+- `PUT /api/volunteer/notifications/:id/read` - Mark as read
 
 ### AI Endpoints
 - `POST /api/ai/parse-text` - Extract needs from text
-- `POST /api/ai/match-volunteers` - AI volunteer matching
-- `POST /api/ai/prioritize-needs` - Prioritize needs
+- `POST /api/ai/autofill-need` - Auto-fill need form from survey
+- `POST /api/ai/match-volunteers/:needId` - AI volunteer matching
+- `POST /api/ai/prioritize-needs` - Prioritize needs by urgency
 
 ### Geo Endpoints
 - `POST /api/geo/geocode` - Convert address to coordinates
+- `POST /api/geo/reverse` - Reverse geocode coordinates to address
+- `POST /api/geo/search` - Search for places
+- `POST /api/geo/distance` - Calculate distance between two points
+
+### Document Endpoints
+- `POST /api/documents/upload` - Upload document
+- `GET /api/documents` - Get user's documents (with pagination, filtering)
+- `GET /api/documents/:id` - Get document detail
+- `PUT /api/documents/:id` - Update document metadata
+- `DELETE /api/documents/:id` - Delete document
+- `GET /api/documents/:id/download` - Download document
+- `POST /api/documents/:id/share` - Share document with user
+- `POST /api/documents/:id/make-public` - Make document public
 
 ## 🔗 NGO ↔ Volunteer Interactions
 
@@ -233,6 +257,136 @@ cd frontend
 npm test
 ```
 
+## 📊 Database Schema Summary
+
+### User Model
+```javascript
+{
+  email: String (unique),
+  password: String (hashed),
+  fullName: String,
+  phone: String,
+  role: String (NGO | Volunteer),
+  organizationName: String (for NGO),
+  skills: [String] (for Volunteer),
+  availability: {
+    daysPerWeek: Number,
+    hoursPerDay: Number,
+    startDate: Date,
+    endDate: Date
+  },
+  location: {
+    address: String,
+    city: String,
+    coordinates: [longitude, latitude]
+  },
+  preferences: {
+    categories: [String],
+    urgencyLevels: [String],
+    maxDistance: Number
+  },
+  statistics: {
+    tasksCompleted: Number,
+    totalHours: Number,
+    organizations: Number,
+    rating: Number
+  }
+}
+```
+
+### Need Model
+```javascript
+{
+  title: String,
+  description: String,
+  category: String,
+  urgency: String (Low | Medium | High | Critical | Immediate),
+  skillsRequired: [String],
+  location: {
+    address: String,
+    city: String,
+    coordinates: [longitude, latitude]
+  },
+  status: String (Open | In-Progress | Fulfilled),
+  deadline: Date,
+  startDate: Date,
+  endDate: Date,
+  createdBy: ObjectId (NGO),
+  createdAt: Date,
+  matchScores: Map<VolunteerId, Number>
+}
+```
+
+### Assignment Model
+```javascript
+{
+  volunteerId: ObjectId,
+  needId: ObjectId,
+  status: String (Invited | Accepted | In-Progress | Reported | Verified | Closed),
+  matchScore: Number (0-100),
+  inviteDate: Date,
+  acceptanceDate: Date,
+  completionDate: Date,
+  report: String,
+  rating: Number,
+  feedback: String
+}
+```
+
+## 🔄 Task Status Flow
+
+```
+Invited → Accepted → In-Progress → Reported → Verified → Closed
+   ↓         ↓          ↓            ↓
+ Decline   Cancel      Cancel      Reject
+```
+
+## 🤖 Matching Algorithm
+
+The platform uses a hybrid matching approach:
+
+```javascript
+matchScore = (skillSimilarity × 0.5) + 
+             (proximityScore × 0.3) + 
+             (availabilityScore × 0.2) +
+             (ratingBonus × 0.1)
+```
+
+Where:
+- **skillSimilarity**: Jaccard similarity between volunteer skills and need requirements
+- **proximityScore**: Distance-based score (closer = higher)
+- **availabilityScore**: Overlap of volunteer availability and need timeline
+- **ratingBonus**: Previous volunteer ratings (if any)
+
+## 🔐 Security Features
+
+- ✅ JWT-based authentication with expiration
+- ✅ Password hashing with bcrypt
+- ✅ Role-based access control (RBAC)
+- ✅ Input validation on all endpoints
+- ✅ CORS protection
+- ✅ File upload validation and limits
+- ✅ SQL injection prevention via Mongoose
+- ✅ XSS protection through React
+
+## 🚀 Performance Optimizations
+
+- Indexed MongoDB queries for fast lookups
+- Pagination for large result sets
+- Real-time updates via Socket.IO
+- Lazy loading for components
+- Compressed images and assets
+- Caching of frequently accessed data
+
+## 📱 Mobile Responsiveness
+
+All features are optimized for:
+- Desktop (1920px+)
+- Tablet (768px - 1024px)
+- Mobile (320px - 767px)
+
+CSS Grid and Flexbox ensure adaptive layouts.
+
 ## 🤝 Contributing
 
 1. Fork the repository
@@ -256,6 +410,72 @@ Built with ❤️ for connecting NGOs and volunteers
 - Maps by OpenStreetMap
 - Icons by FontAwesome
 
+## 🐛 Troubleshooting
+
+### Backend won't connect to MongoDB
+- Ensure MongoDB is running (`mongod` on Windows, `brew services start mongodb-community` on Mac)
+- Check MONGODB_URI in .env
+- Verify network access if using MongoDB Atlas
+
+### Frontend API calls failing
+- Check REACT_APP_API_URL matches backend URL
+- Verify backend is running on correct port
+- Check browser console for CORS errors
+
+### Socket.IO connection issues
+- Ensure Socket.IO server is initialized on backend
+- Check FRONTEND_URL in backend .env
+- Verify firewall isn't blocking WebSocket connections
+
+### File uploads not working
+- Check upload folder permissions
+- Verify MAX_FILE_SIZE limit in backend
+- Check file MIME type is allowed
+
+## 🗂️ File Structure Details
+
+### Backend Key Files
+- `server.js` - Express app initialization, middleware setup, Socket.IO
+- `config/database.js` - MongoDB connection
+- `models/` - Mongoose schemas for all entities
+- `controllers/` - Business logic for each resource
+- `services/` - AI, geocoding, matching services
+- `middleware/auth.js` - JWT authentication
+- `routes/` - API endpoint definitions
+
+### Frontend Key Files
+- `App.js` - Main routing and layout
+- `contexts/AuthContext.js` - Auth state management
+- `services/api.js` - API client with all endpoints
+- `pages/` - Full page components
+- `components/` - Reusable UI components
+
+## 📞 Support & Contact
+
+For issues, questions, or suggestions:
+- Open an issue on GitHub
+- Email: support@ngoconnect.com
+- Join our community Slack/Discord
+
+## 🗓️ Roadmap
+
+### Phase 2 (Upcoming)
+- [ ] Video conferencing integration
+- [ ] Volunteer certification system
+- [ ] Advanced analytics and reporting
+- [ ] Mobile apps (iOS/Android)
+- [ ] Multi-language support
+- [ ] Payment/donation integration
+
+### Phase 3 (Future)
+- [ ] Blockchain-based volunteer verification
+- [ ] Advanced ML for better matching
+- [ ] Social media sharing
+- [ ] Community forums
+- [ ] Gamification & rewards
+
 ---
 
-**Need help?** Open an issue or contact the maintainers.
+**Last Updated**: August 2026
+**Version**: 1.0.0
+**Status**: Production Ready
