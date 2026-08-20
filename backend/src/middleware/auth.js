@@ -84,4 +84,7 @@ export const optionalAuth = async (req, res, next) => {
   next();
 };
 
-export default { protect, authorize, optionalAuth };
+// Alias for protect
+export const authenticate = protect;
+
+export default { protect, authorize, optionalAuth, authenticate };

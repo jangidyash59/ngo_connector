@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useContext } from 'react';
-import { AuthContext } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { volunteerAPI, ngoAPI } from '../services/api';
 import './NotificationCenter.css';
 
 const NotificationCenter = () => {
-  const { user } = useContext(AuthContext);
+  const { user } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showPanel, setShowPanel] = useState(false);

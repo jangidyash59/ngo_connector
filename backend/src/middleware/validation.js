@@ -94,6 +94,41 @@ export const paginationValidation = [
   validate
 ];
 
+// File validation function
+export const validateFile = (file) => {
+  const allowedMimes = [
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'text/plain',
+    'text/csv',
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp'
+  ];
+
+  const maxSize = 50 * 1024 * 1024; // 50MB
+
+  if (!allowedMimes.includes(file.mimetype)) {
+    return {
+      valid: false,
+      error: 'Invalid file type. Allowed: PDF, DOC, XLS, TXT, CSV, Images'
+    };
+  }
+
+  if (file.size > maxSize) {
+    return {
+      valid: false,
+      error: 'File size must be less than 50MB'
+    };
+  }
+
+  return { valid: true };
+};
+
 export default {
   validate,
   registerValidation,
@@ -104,5 +139,6 @@ export default {
   updateAssignmentValidation,
   ratingValidation,
   mongoIdValidation,
-  paginationValidation
+  paginationValidation,
+  validateFile
 };
