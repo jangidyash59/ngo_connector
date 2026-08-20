@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ngo-connect-api
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRE
+        value: 30d
+      - key: GROQ_API_KEY
+        sync: false
+      - key: PHOTON_API_URL
+        value: https://photon.komoot.io
+      - key: FRONTEND_URL
+        sync: false
