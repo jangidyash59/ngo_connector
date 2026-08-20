@@ -8,6 +8,7 @@ import { errorHandler, notFound } from './middleware/error.js';
 
 // Import routes
 import authRoutes from './routes/authRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -58,6 +59,7 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Welcome route
 app.get('/', (req, res) => {
