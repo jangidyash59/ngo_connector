@@ -12,6 +12,7 @@ import aiRoutes from './routes/aiRoutes.js';
 import geoRoutes from './routes/geoRoutes.js';
 import ngoRoutes from './routes/ngoRoutes.js';
 import volunteerRoutes from './routes/volunteerRoutes.js';
+import documentRoutes from './routes/documentRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -66,6 +67,7 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/ngo', ngoRoutes);
 app.use('/api/volunteer', volunteerRoutes);
+app.use('/api/documents', documentRoutes);
 
 // Welcome route
 app.get('/', (req, res) => {
@@ -79,7 +81,8 @@ app.get('/', (req, res) => {
       ngo: '/api/ngo',
       volunteer: '/api/volunteer',
       ai: '/api/ai',
-      geo: '/api/geo'
+      geo: '/api/geo',
+      documents: '/api/documents'
     }
   });
 });

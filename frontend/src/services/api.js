@@ -95,4 +95,19 @@ export const geoAPI = {
   parseLocation: (location) => apiClient.post('/geo/parse-location', { location })
 };
 
+// Document endpoints
+export const documentAPI = {
+  upload: (formData) => apiClient.post('/documents/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }),
+  getDocuments: (params) => apiClient.get('/documents', { params }),
+  getDocument: (id) => apiClient.get(`/documents/${id}`),
+  updateDocument: (id, data) => apiClient.put(`/documents/${id}`, data),
+  deleteDocument: (id) => apiClient.delete(`/documents/${id}`),
+  downloadDocument: (id) => apiClient.get(`/documents/${id}/download`, { responseType: 'blob' }),
+  shareDocument: (id, userId) => apiClient.post(`/documents/${id}/share`, { userId }),
+  makePublic: (id) => apiClient.post(`/documents/${id}/make-public`),
+  processAI: (id) => apiClient.post(`/documents/${id}/process`)
+};
+
 export default apiClient;
