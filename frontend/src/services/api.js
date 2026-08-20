@@ -52,7 +52,11 @@ export const ngoAPI = {
   deleteNeed: (id) => apiClient.delete(`/ngo/needs/${id}`),
   getAssignments: (params) => apiClient.get('/ngo/assignments', { params }),
   updateAssignment: (id, data) => apiClient.put(`/ngo/assignments/${id}`, data),
-  getAnalytics: (params) => apiClient.get('/ngo/analytics', { params })
+  getAnalytics: (params) => apiClient.get('/ngo/analytics', { params }),
+  getNotifications: (params) => apiClient.get('/ngo/notifications', { params }),
+  markNotificationAsRead: (id) => apiClient.put(`/ngo/notifications/${id}/read`),
+  markAllNotificationsAsRead: () => apiClient.put('/ngo/notifications/mark-all-read'),
+  getUnreadCount: () => apiClient.get('/ngo/notifications/count/unread')
 };
 
 // Volunteer endpoints
@@ -67,8 +71,8 @@ export const volunteerAPI = {
   getProfile: () => apiClient.get('/volunteer/profile'),
   updateProfile: (data) => apiClient.put('/volunteer/profile', data),
   getNotifications: (params) => apiClient.get('/volunteer/notifications', { params }),
-  markNotificationRead: (id) => apiClient.put(`/volunteer/notifications/${id}/read`),
-  markAllNotificationsRead: () => apiClient.put('/volunteer/notifications/mark-all-read'),
+  markNotificationAsRead: (id) => apiClient.put(`/volunteer/notifications/${id}/read`),
+  markAllNotificationsAsRead: () => apiClient.put('/volunteer/notifications/mark-all-read'),
   getUnreadCount: () => apiClient.get('/volunteer/notifications/count/unread')
 };
 

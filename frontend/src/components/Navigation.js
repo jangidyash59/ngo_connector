@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import NotificationCenter from './NotificationCenter';
 import './Navigation.css';
 
 const Navigation = () => {
@@ -69,6 +70,7 @@ const Navigation = () => {
           </div>
 
           <div className="navbar-user">
+            <NotificationCenter />
             <div className="user-info">
               <span className="user-name">{user.name}</span>
               <span className="user-role">{user.role}</span>
