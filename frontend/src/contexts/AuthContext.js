@@ -55,11 +55,11 @@ export const AuthProvider = ({ children }) => {
     try {
       setError(null);
       const response = await axios.post(`${API_URL}/auth/register`, userData);
-      const { token: newToken, user: userData } = response.data.data;
+      const { token: newToken, user: newUser } = response.data.data;
 
       localStorage.setItem('token', newToken);
       setToken(newToken);
-      setUser(userData);
+      setUser(newUser);
 
       return response.data;
     } catch (err) {
@@ -77,11 +77,11 @@ export const AuthProvider = ({ children }) => {
         password
       });
 
-      const { token: newToken, user: userData } = response.data.data;
+      const { token: newToken, user: newUser } = response.data.data;
 
       localStorage.setItem('token', newToken);
       setToken(newToken);
-      setUser(userData);
+      setUser(newUser);
 
       return response.data;
     } catch (err) {
