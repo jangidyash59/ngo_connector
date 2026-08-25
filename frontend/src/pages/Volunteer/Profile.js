@@ -8,26 +8,22 @@ const VolunteerProfile = () => {
   const [error, setError] = useState('');
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: '',
+    name: '',
     email: '',
     phone: '',
     bio: '',
     skills: [],
-    availability: {
-      daysPerWeek: 0,
-      hoursPerDay: 0,
-      startDate: '',
-      endDate: ''
-    },
+    languages: [],
+    availability: 'Flexible',
+    preferredCauses: [],
+    experience: '',
     location: {
       address: '',
       city: '',
-      coordinates: [0, 0]
-    },
-    preferences: {
-      categories: [],
-      urgencyLevels: [],
-      maxDistance: 50
+      state: '',
+      country: '',
+      zipCode: '',
+      coordinates: {}
     }
   });
   const [newSkill, setNewSkill] = useState('');
@@ -41,8 +37,26 @@ const VolunteerProfile = () => {
     try {
       setLoading(true);
       const response = await volunteerAPI.getProfile();
-      setProfile(response.data.data);
-      setFormData(response.data.data);
+      const profileData = response.data.data.volunteer || response.data.data;
+      
+      // Transform data to match form structure
+      setProfile(profileData);
+      setFormData({
+        name: profileData.name || '',
+        email: profileData.email || '',
+        phone: profileData.phone || '',
+        bio: profileData.bio || '',
+        skills: profileData.skills || [],
+        languages: profileData.languages || [],
+        availability: profileData.availability || 'Flexible',
+        preferredCauses: profileData.preferredCauses || [],
+        experience: profileData.experience || '',
+        location: profileData.location || {
+          address: '',
+          city: '',
+          coordinates: {}
+        }
+      });
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load profile');
     } finally {
@@ -58,7 +72,7 @@ const VolunteerProfile = () => {
         ...prev,
         [parent]: {
           ...prev[parent],
-          [child]: isNaN(value) ? value : Number(value)
+          [child]: value
         }
       }));
     } else {
@@ -86,40 +100,31 @@ const VolunteerProfile = () => {
     }));
   };
 
-  const handleToggleCategory = (category) => {
-    setFormData(prev => ({
-      ...prev,
-      preferences: {
-        ...prev.preferences,
-        categories: prev.preferences.categories.includes(category)
-          ? prev.preferences.categories.filter(c => c !== category)
-          : [...prev.preferences.categories, category]
-      }
-    }));
-  };
-
-  const handleToggleUrgency = (urgency) => {
-    setFormData(prev => ({
-      ...prev,
-      preferences: {
-        ...prev.preferences,
-        urgencyLevels: prev.preferences.urgencyLevels.includes(urgency)
-          ? prev.preferences.urgencyLevels.filter(u => u !== urgency)
-          : [...prev.preferences.urgencyLevels, urgency]
-      }
-    }));
-  };
-
   const handleSaveProfile = async () => {
     try {
       setSaveLoading(true);
-      await volunteerAPI.updateProfile(formData);
-      setProfile(formData);
-      setEditMode(false);
       setError('');
+      
+      // Prepare data to send to backend
+      const updateData = {
+        name: formData.name,
+        phone: formData.phone,
+        bio: formData.bio,
+        skills: formData.skills,
+        languages: formData.languages,
+        availability: formData.availability,
+        preferredCauses: formData.preferredCauses,
+        experience: formData.experience,
+        location: formData.location
+      };
+      
+      await volunteerAPI.updateProfile(updateData);
+      await fetchProfile(); // Refresh profile data
+      setEditMode(false);
       alert('Profile updated successfully!');
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save profile');
+      console.error('Profile update error:', err);
     } finally {
       setSaveLoading(false);
     }
@@ -134,12 +139,12 @@ const VolunteerProfile = () => {
       <div className="profile-header">
         <div className="profile-avatar">
           <div className="avatar-placeholder">
-            {profile?.fullName?.charAt(0)?.toUpperCase() || 'V'}
+            {profile?.name?.charAt(0)?.toUpperCase() || 'V'}
           </div>
         </div>
 
         <div className="profile-intro">
-          <h1>{profile?.fullName || 'Volunteer'}</h1>
+          <h1>{profile?.name || 'Volunteer'}</h1>
           <p className="email">{profile?.email}</p>
           {profile?.location?.city && (
             <p className="location">📍 {profile.location.city}</p>
@@ -175,20 +180,20 @@ const VolunteerProfile = () => {
           <h2>Your Stats</h2>
           <div className="stats-cards">
             <div className="stat-card">
-              <div className="stat-value">{profile?.tasksCompleted || 0}</div>
+              <div className="stat-value">{profile?.completedTasksCount || 0}</div>
               <div className="stat-label">Tasks Completed</div>
             </div>
             <div className="stat-card">
-              <div className="stat-value">{profile?.totalHours || 0}</div>
-              <div className="stat-label">Hours Volunteered</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value">{profile?.organizations || 0}</div>
-              <div className="stat-label">Organizations Helped</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-value">{profile?.rating ? profile.rating.toFixed(1) : 'N/A'}</div>
+              <div className="stat-value">{profile?.averageRating ? profile.averageRating.toFixed(1) : 'N/A'}</div>
               <div className="stat-label">Avg Rating</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-value">{profile?.skills?.length || 0}</div>
+              <div className="stat-label">Skills</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-value">{profile?.languages?.length || 0}</div>
+              <div className="stat-label">Languages</div>
             </div>
           </div>
         </div>
@@ -203,8 +208,8 @@ const VolunteerProfile = () => {
                   <label>Full Name</label>
                   <input
                     type="text"
-                    name="fullName"
-                    value={formData.fullName}
+                    name="name"
+                    value={formData.name}
                     onChange={handleInputChange}
                   />
                 </div>
@@ -225,7 +230,7 @@ const VolunteerProfile = () => {
                   <input
                     type="text"
                     name="location.city"
-                    value={formData.location.city}
+                    value={formData.location?.city || ''}
                     onChange={handleInputChange}
                   />
                 </div>
@@ -234,7 +239,7 @@ const VolunteerProfile = () => {
                   <input
                     type="text"
                     name="location.address"
-                    value={formData.location.address}
+                    value={formData.location?.address || ''}
                     onChange={handleInputChange}
                   />
                 </div>
@@ -245,10 +250,23 @@ const VolunteerProfile = () => {
                   <label>Bio</label>
                   <textarea
                     name="bio"
-                    value={formData.bio}
+                    value={formData.bio || ''}
                     onChange={handleInputChange}
                     rows="4"
                     placeholder="Tell us about yourself..."
+                  />
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="full-width">
+                  <label>Experience</label>
+                  <textarea
+                    name="experience"
+                    value={formData.experience || ''}
+                    onChange={handleInputChange}
+                    rows="3"
+                    placeholder="Describe your volunteer experience..."
                   />
                 </div>
               </div>
@@ -261,11 +279,15 @@ const VolunteerProfile = () => {
               </div>
               <div className="info-item">
                 <label>Location</label>
-                <p>{profile?.location?.address || 'Not provided'}</p>
+                <p>{profile?.location?.address || profile?.location?.city || 'Not provided'}</p>
               </div>
               <div className="info-item">
                 <label>Bio</label>
                 <p>{profile?.bio || 'No bio provided'}</p>
+              </div>
+              <div className="info-item">
+                <label>Experience</label>
+                <p>{profile?.experience || 'No experience provided'}</p>
               </div>
             </div>
           )}
@@ -318,47 +340,33 @@ const VolunteerProfile = () => {
           {editMode ? (
             <div className="form-group">
               <div className="form-row">
-                <div>
-                  <label>Days per Week</label>
-                  <input
-                    type="number"
-                    name="availability.daysPerWeek"
-                    min="0"
-                    max="7"
-                    value={formData.availability.daysPerWeek}
+                <div className="full-width">
+                  <label>Availability</label>
+                  <select
+                    name="availability"
+                    value={formData.availability || 'Flexible'}
                     onChange={handleInputChange}
-                  />
-                </div>
-                <div>
-                  <label>Hours per Day</label>
-                  <input
-                    type="number"
-                    name="availability.hoursPerDay"
-                    min="0"
-                    max="24"
-                    value={formData.availability.hoursPerDay}
-                    onChange={handleInputChange}
-                  />
+                  >
+                    <option value="Weekdays">Weekdays</option>
+                    <option value="Weekends">Weekends</option>
+                    <option value="Evenings">Evenings</option>
+                    <option value="Full-time">Full-time</option>
+                    <option value="Flexible">Flexible</option>
+                  </select>
                 </div>
               </div>
 
               <div className="form-row">
-                <div>
-                  <label>Available From</label>
+                <div className="full-width">
+                  <label>Languages (comma-separated)</label>
                   <input
-                    type="date"
-                    name="availability.startDate"
-                    value={formData.availability.startDate.split('T')[0]}
-                    onChange={handleInputChange}
-                  />
-                </div>
-                <div>
-                  <label>Available Until</label>
-                  <input
-                    type="date"
-                    name="availability.endDate"
-                    value={formData.availability.endDate.split('T')[0]}
-                    onChange={handleInputChange}
+                    type="text"
+                    placeholder="e.g., English, Hindi, Spanish"
+                    value={formData.languages?.join(', ') || ''}
+                    onChange={(e) => setFormData(prev => ({
+                      ...prev,
+                      languages: e.target.value.split(',').map(l => l.trim()).filter(l => l)
+                    }))}
                   />
                 </div>
               </div>
@@ -367,38 +375,38 @@ const VolunteerProfile = () => {
             <div className="availability-display">
               <div className="avail-item">
                 <label>Availability</label>
-                <p>
-                  {profile?.availability?.daysPerWeek} days/week, {profile?.availability?.hoursPerDay} hours/day
-                </p>
+                <p>{profile?.availability || 'Not specified'}</p>
               </div>
               <div className="avail-item">
-                <label>Period</label>
-                <p>
-                  {profile?.availability?.startDate && 
-                    new Date(profile.availability.startDate).toLocaleDateString()} to{' '}
-                  {profile?.availability?.endDate && 
-                    new Date(profile.availability.endDate).toLocaleDateString()}
-                </p>
+                <label>Languages</label>
+                <p>{profile?.languages?.join(', ') || 'Not specified'}</p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Preferences Section */}
+        {/* Preferred Causes Section */}
         <div className="preferences-section">
-          <h2>Preferences</h2>
+          <h2>Preferred Causes</h2>
           {editMode ? (
             <div className="preferences-edit">
               <div className="pref-group">
-                <label>Categories</label>
+                <label>Select Causes You're Interested In</label>
                 <div className="checkbox-group">
-                  {['Technology', 'Education', 'Medical', 'Environment', 'Legal', 'Community'].map(
+                  {['Technology', 'Education', 'Medical', 'Environment', 'Legal', 'Community', 'Other'].map(
                     category => (
                       <label key={category} className="checkbox-label">
                         <input
                           type="checkbox"
-                          checked={formData.preferences.categories.includes(category)}
-                          onChange={() => handleToggleCategory(category)}
+                          checked={formData.preferredCauses?.includes(category) || false}
+                          onChange={() => {
+                            setFormData(prev => ({
+                              ...prev,
+                              preferredCauses: prev.preferredCauses?.includes(category)
+                                ? prev.preferredCauses.filter(c => c !== category)
+                                : [...(prev.preferredCauses || []), category]
+                            }));
+                          }}
                         />
                         {category}
                       </label>
@@ -406,58 +414,20 @@ const VolunteerProfile = () => {
                   )}
                 </div>
               </div>
-
-              <div className="pref-group">
-                <label>Urgency Levels</label>
-                <div className="checkbox-group">
-                  {['Low', 'Medium', 'High', 'Critical', 'Immediate'].map(urgency => (
-                    <label key={urgency} className="checkbox-label">
-                      <input
-                        type="checkbox"
-                        checked={formData.preferences.urgencyLevels.includes(urgency)}
-                        onChange={() => handleToggleUrgency(urgency)}
-                      />
-                      {urgency}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pref-group">
-                <label>Max Distance (km)</label>
-                <input
-                  type="number"
-                  name="preferences.maxDistance"
-                  min="5"
-                  max="500"
-                  value={formData.preferences.maxDistance}
-                  onChange={handleInputChange}
-                />
-              </div>
             </div>
           ) : (
             <div className="preferences-display">
               <div className="pref-item">
-                <label>Interested Categories</label>
+                <label>Interested Causes</label>
                 <div className="tags">
-                  {profile?.preferences?.categories?.map((cat, idx) => (
-                    <span key={idx} className="tag">{cat}</span>
-                  ))}
+                  {profile?.preferredCauses && profile.preferredCauses.length > 0 ? (
+                    profile.preferredCauses.map((cause, idx) => (
+                      <span key={idx} className="tag">{cause}</span>
+                    ))
+                  ) : (
+                    <p>No preferences set</p>
+                  )}
                 </div>
-              </div>
-
-              <div className="pref-item">
-                <label>Urgency Preferences</label>
-                <div className="tags">
-                  {profile?.preferences?.urgencyLevels?.map((urg, idx) => (
-                    <span key={idx} className="tag">{urg}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pref-item">
-                <label>Max Distance</label>
-                <p>{profile?.preferences?.maxDistance} km</p>
               </div>
             </div>
           )}

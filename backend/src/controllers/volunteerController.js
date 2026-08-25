@@ -40,8 +40,11 @@ export const browseNeeds = async (req, res, next) => {
 
     // If volunteer has location, filter by proximity
     const volunteer = await User.findById(volunteerId);
-    if (volunteer?.location?.coordinates) {
-      const maxDistance = (radius * 1000) / 6371; // Convert km to radians
+    if (
+      volunteer?.location?.coordinates?.longitude != null &&
+      volunteer?.location?.coordinates?.latitude != null
+    ) {
+      const maxDistance = radius * 1000; // Convert km to meters
 
       filter['location.coordinates'] = {
         $near: {
