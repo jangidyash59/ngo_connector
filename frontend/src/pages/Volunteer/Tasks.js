@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { volunteerAPI } from '../../services/api';
 import './Tasks.css';
 
@@ -15,8 +15,7 @@ const VolunteerTasks = () => {
   const [error, setError] = useState('');
   const [draggedItem, setDraggedItem] = useState(null);
   const [selectedTask, setSelectedTask] = useState(null);
-  const [statusUpdateLoading, setStatusUpdateLoading] = useState(false);
-  const [filter, setFilter] = useState('all'); // 'all' or 'urgent'
+  const [filter, setFilter] = useState('all');
 
   const COLUMNS = [
     { key: 'invited', label: 'Invited', color: '#3498db' },
@@ -36,18 +35,20 @@ const VolunteerTasks = () => {
     'Closed': 'closed'
   };
 
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
       const response = await volunteerAPI.getMyTasks();
-      organizeTasks(response.data.data);
+      const tasksList = response.data.data.data || response.data.data || [];
+      organizeTasks(tasksList);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load tasks');
     } finally {
       setLoading(false);
     }
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const organizeTasks = (tasksList) => {
     const organized = {
@@ -71,7 +72,7 @@ const VolunteerTasks = () => {
 
   useEffect(() => {
     fetchTasks();
-  }, []);
+  }, [fetchTasks]);
 
   const handleDragStart = (e, task, sourceColumn) => {
     setDraggedItem({ task, sourceColumn });
@@ -216,25 +217,25 @@ const VolunteerTasks = () => {
                   onClick={() => setSelectedTask(task)}
                   style={{ borderTopColor: column.color }}
                 >
-                  <div className="card-title">{task.needId?.title || 'Task'}</div>
+                  <div className="card-title">{task.need?.title || 'Task'}</div>
                   
                   <div className="card-badges">
                     <span
                       className="urgency-badge"
-                      style={{ backgroundColor: getUrgencyColor(task.urgency) }}
+                      style={{ backgroundColor: getUrgencyColor(task.need?.urgency) }}
                     >
-                      {task.urgency}
+                      {task.need?.urgency}
                     </span>
                   </div>
 
                   <div className="card-info">
-                    <span className="ngo-name">🏢 {task.createdBy?.organizationName}</span>
+                    <span className="ngo-name">🏢 {task.ngo?.organizationName || task.ngo?.name}</span>
                     <span className="deadline">
-                      📅 {new Date(task.deadline).toLocaleDateString()}
+                      📅 {task.need?.deadline ? new Date(task.need.deadline).toLocaleDateString() : '—'}
                     </span>
                   </div>
 
-                  {task.matchScore && (
+                  {task.matchScore != null && (
                     <div className="match-score">
                       <span>{Math.round(task.matchScore)}% Match</span>
                     </div>
@@ -264,12 +265,12 @@ const VolunteerTasks = () => {
             <div className="modal-body">
               <div className="detail-section">
                 <label>Organization</label>
-                <p>{selectedTask.createdBy?.organizationName}</p>
+                <p>{selectedTask.ngo?.organizationName || selectedTask.ngo?.name}</p>
               </div>
 
               <div className="detail-section">
                 <label>Description</label>
-                <p>{selectedTask.needId?.description}</p>
+                <p>{selectedTask.need?.description}</p>
               </div>
 
               <div className="detail-grid">
@@ -287,15 +288,15 @@ const VolunteerTasks = () => {
                 <div className="detail-section">
                   <label>Urgency</label>
                   <p>
-                    <span style={{ color: getUrgencyColor(selectedTask.urgency) }}>
-                      ● {selectedTask.urgency}
+                    <span style={{ color: getUrgencyColor(selectedTask.need?.urgency) }}>
+                      ● {selectedTask.need?.urgency}
                     </span>
                   </p>
                 </div>
 
                 <div className="detail-section">
                   <label>Deadline</label>
-                  <p>{new Date(selectedTask.deadline).toLocaleDateString()}</p>
+                  <p>{selectedTask.need?.deadline ? new Date(selectedTask.need.deadline).toLocaleDateString() : '—'}</p>
                 </div>
 
                 <div className="detail-section">
@@ -307,23 +308,33 @@ const VolunteerTasks = () => {
               <div className="detail-section">
                 <label>Location</label>
                 <p>
-                  📍 {selectedTask.needId?.location?.address || 'Not specified'}
+                  📍 {selectedTask.need?.location?.address || 'Not specified'}
                 </p>
               </div>
 
               <div className="detail-section">
                 <label>Required Skills</label>
                 <div className="skills-list">
-                  {selectedTask.needId?.skillsRequired?.map((skill, idx) => (
+                  {selectedTask.need?.requiredSkills?.map((skill, idx) => (
                     <span key={idx} className="skill-tag">{skill}</span>
                   ))}
+                  {(!selectedTask.need?.requiredSkills || selectedTask.need.requiredSkills.length === 0) && (
+                    <span style={{ color: '#7f8c8d' }}>No specific skills required</span>
+                  )}
                 </div>
               </div>
 
-              {selectedTask.report && (
+              {selectedTask.volunteerNotes && (
+                <div className="detail-section">
+                  <label>Your Notes</label>
+                  <p>{selectedTask.volunteerNotes}</p>
+                </div>
+              )}
+
+              {selectedTask.completionReport && (
                 <div className="detail-section">
                   <label>Completion Report</label>
-                  <p>{selectedTask.report}</p>
+                  <p>{selectedTask.completionReport}</p>
                 </div>
               )}
             </div>

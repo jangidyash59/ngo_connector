@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { volunteerAPI } from '../../services/api';
 import './Needs.css';
@@ -7,7 +7,7 @@ const VolunteerNeeds = () => {
   const [needs, setNeeds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [viewMode, setViewMode] = useState('list'); // 'list' or 'grid'
+  const [viewMode, setViewMode] = useState('list');
   const [filters, setFilters] = useState({
     category: '',
     urgency: '',
@@ -19,7 +19,7 @@ const VolunteerNeeds = () => {
     totalPages: 1
   });
 
-  const fetchNeeds = async (page = 1) => {
+  const fetchNeeds = useCallback(async (page = 1) => {
     try {
       setLoading(true);
       setError('');
@@ -38,11 +38,11 @@ const VolunteerNeeds = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchNeeds(1);
-  }, [filters]);
+  }, [fetchNeeds]);
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;

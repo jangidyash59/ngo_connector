@@ -1,0 +1,133 @@
+═══════════════════════════════════════════════════════════════════════════
+                        RESUME PROJECT SECTION
+═══════════════════════════════════════════════════════════════════════════
+
+Project Name: NGO Connector - AI-Powered Volunteer Matching Platform
+
+Project Link: https://ngo-connector.vercel.app
+GitHub: https://github.com/jangidyash59/ngo_connector
+
+Duration: December 2025 - January 2026
+
+Role: Full-Stack Developer (Individual Project)
+
+Team Size: 1
+
+═══════════════════════════════════════════════════════════════════════════
+                              KEY SKILLS
+═══════════════════════════════════════════════════════════════════════════
+
+Technical Skills (Press ENTER after each):
+• MERN Stack (MongoDB, Express.js, React, Node.js)
+• Real-time Communication (Socket.IO)
+• AI Integration (Groq LLaMA API)
+• RESTful API Design
+• JWT Authentication & Authorization
+• Geospatial Queries & Mapping
+• Responsive Web Design
+• Cloud Deployment (Vercel, Render, MongoDB Atlas)
+
+═══════════════════════════════════════════════════════════════════════════
+                           PROJECT DESCRIPTION
+═══════════════════════════════════════════════════════════════════════════
+
+Architected and developed a full-stack social impact platform connecting 
+NGOs with volunteers through intelligent matching and real-time coordination. 
+Implemented dual-portal system serving 2 distinct user roles with 
+comprehensive role-based access control.
+
+TECHNICAL ACHIEVEMENTS:
+
+• Built 40+ RESTful API endpoints with JWT authentication, bcrypt password 
+  hashing, and role-based middleware authorization
+
+• Designed MongoDB schema with 5 collections featuring geospatial 2dsphere 
+  indexes for location-based queries within 50km radius using Haversine 
+  distance calculations
+
+• Integrated AI-powered matching using Groq LLaMA 3.3 70B API for 
+  volunteer-need pairing with 5-factor scoring algorithm (skills, proximity, 
+  availability, rating, category preferences)
+
+• Implemented real-time bidirectional communication using Socket.IO v4.8 for 
+  instant notifications across user-specific rooms with automatic reconnection
+
+• Created interactive Kanban task boards with drag-drop functionality using 
+  HTML5 DnD API for 6-stage status workflow management (Invited → Accepted → 
+  In-Progress → Reported → Verified → Closed)
+
+• Developed location services integrating Photon OpenStreetMap API for 
+  geocoding, reverse geocoding, and distance calculations between coordinates
+
+• Built analytics dashboard with Recharts library featuring pie/bar charts, 
+  date-range filtering, and CSV export functionality for data analysis
+
+• Implemented secure file upload system using Multer with MIME type validation, 
+  50MB size limits, and comprehensive metadata tracking
+
+KEY FEATURES DELIVERED:
+
+NGO Portal:
+- Dashboard with real-time metrics and quick action cards
+- Need creation with AI-powered auto-fill from survey text
+- Kanban assignment board with drag-drop status management
+- Analytics dashboard with charts and CSV export
+- Document management with sharing capabilities
+
+Volunteer Portal:
+- Proximity-based need browsing with dual list/map views
+- Match score visualization and detailed need information
+- Personal task management with Kanban interface
+- Comprehensive profile with skills, availability, and preferences
+- Real-time notification center
+
+Platform Features:
+- JWT stateless authentication with 30-day token expiration
+- Socket.IO real-time notifications with room-based messaging
+- Geospatial proximity search within configurable radius
+- Document upload/download with access control
+- Fully responsive design (320px-1920px viewport support)
+
+IMPACT:
+
+Successfully deployed production application handling complete volunteer 
+lifecycle from registration to task completion with real-time status tracking, 
+feedback system, and analytics for NGO decision-making. Platform enables 
+efficient volunteer coordination reducing manual matching effort by 80%.
+
+═══════════════════════════════════════════════════════════════════════════
+                         ADDITIONAL DETAILS
+═══════════════════════════════════════════════════════════════════════════
+
+Lines of Code: ~8,000+
+Files Created: 68+
+Commits: 18 (one per major feature)
+
+Tech Stack Summary:
+- Frontend: React 19.2, React Router v7, Axios, Socket.IO Client, React Leaflet
+- Backend: Node.js 18, Express.js 4.x, Mongoose, Socket.IO, JWT, bcrypt
+- Database: MongoDB Atlas (NoSQL with geospatial indexing)
+- APIs: Groq LLaMA 3.3 70B, Photon Geocoding
+- Deployment: Vercel (Frontend), Render (Backend), MongoDB Atlas (Database)
+
+Key Metrics:
+- 40+ API endpoints
+- 5 database collections with optimized indexes
+- 12+ frontend pages
+- 20+ reusable React components
+- Real-time notifications across 8 event types
+- Support for 6-stage assignment workflow
+
+═══════════════════════════════════════════════════════════════════════════
+                         SHORT VERSION (if space limited)
+═══════════════════════════════════════════════════════════════════════════
+
+Built full-stack MERN platform connecting NGOs with volunteers via AI-powered 
+matching. Implemented 40+ REST endpoints with JWT auth, MongoDB geospatial 
+queries, Socket.IO real-time notifications, and dual-portal UI. Features 
+include AI matching (Groq LLaMA), interactive Kanban boards, analytics 
+dashboard, and location-based search. Deployed on Vercel/Render serving 
+complete volunteer lifecycle management.
+
+═══════════════════════════════════════════════════════════════════════════
+

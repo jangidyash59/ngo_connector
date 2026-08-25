@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { volunteerAPI, ngoAPI } from '../services/api';
 import './NotificationCenter.css';
@@ -10,35 +10,37 @@ const NotificationCenter = () => {
   const [showPanel, setShowPanel] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      fetchNotifications();
-      const interval = setInterval(fetchNotifications, 30000); // Refresh every 30 seconds
-      return () => clearInterval(interval);
-    }
-  }, [user]);
-
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
+    if (!user) return;
     try {
       setLoading(true);
       let response;
-      if (user.userType === 'volunteer') {
+      if (user.role === 'volunteer') {
         response = await volunteerAPI.getNotifications();
       } else {
         response = await ngoAPI.getNotifications();
       }
-      setNotifications(response.data.data.notifications);
-      setUnreadCount(response.data.data.unreadCount);
+      const data = response.data.data;
+      setNotifications(data.data || data.notifications || []);
+      setUnreadCount(data.unreadCount || 0);
     } catch (err) {
       console.error('Failed to fetch notifications:', err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      fetchNotifications();
+      const interval = setInterval(fetchNotifications, 30000);
+      return () => clearInterval(interval);
+    }
+  }, [user, fetchNotifications]);
 
   const handleMarkAsRead = async (notificationId) => {
     try {
-      if (user.userType === 'volunteer') {
+      if (user.role === 'volunteer') {
         await volunteerAPI.markNotificationAsRead(notificationId);
       } else {
         await ngoAPI.markNotificationAsRead(notificationId);
@@ -51,7 +53,7 @@ const NotificationCenter = () => {
 
   const handleMarkAllAsRead = async () => {
     try {
-      if (user.userType === 'volunteer') {
+      if (user.role === 'volunteer') {
         await volunteerAPI.markAllNotificationsAsRead();
       } else {
         await ngoAPI.markAllNotificationsAsRead();

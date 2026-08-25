@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ngoAPI } from '../../services/api';
 import './Needs.css';
@@ -18,7 +18,7 @@ const NGONeeds = () => {
     pageSize: 20
   });
 
-  const fetchNeeds = async (page = 1) => {
+  const fetchNeeds = useCallback(async (page = 1) => {
     try {
       setLoading(true);
       setError('');
@@ -36,11 +36,11 @@ const NGONeeds = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchNeeds(1);
-  }, [filters]);
+  }, [fetchNeeds]);
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
