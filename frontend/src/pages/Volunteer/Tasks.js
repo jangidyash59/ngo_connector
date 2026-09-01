@@ -16,6 +16,7 @@ const VolunteerTasks = () => {
   const [draggedItem, setDraggedItem] = useState(null);
   const [selectedTask, setSelectedTask] = useState(null);
   const [filter, setFilter] = useState('all');
+  const [statusUpdateLoading, setStatusUpdateLoading] = useState(false);
 
   const COLUMNS = [
     { key: 'invited', label: 'Invited', color: '#3498db' },
@@ -169,6 +170,14 @@ const VolunteerTasks = () => {
 
   if (loading) {
     return <div className="spinner" style={{ marginTop: '2rem' }}></div>;
+  }
+
+  if (statusUpdateLoading) {
+    return (
+      <div className="volunteer-tasks-container">
+        <div className="spinner" style={{ marginTop: '2rem' }}>Updating task status...</div>
+      </div>
+    );
   }
 
   return (

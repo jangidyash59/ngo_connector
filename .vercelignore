@@ -1,0 +1,10 @@
+backend
+node_modules
+*.log
+.env.local
+.DS_Store
+.git
+.gitignore
+README.md
+INTERVIEW_PREP.md
+RESUME_CONTENT.txt
