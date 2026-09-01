@@ -66,6 +66,18 @@ const needSchema = new mongoose.Schema({
         type: Number,
         required: true
       }
+    },
+    // GeoJSON format for MongoDB geospatial queries
+    geoPoint: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        default: 'Point'
+      },
+      coordinates: {
+        type: [Number], // [longitude, latitude]
+        index: '2dsphere'
+      }
     }
   },
   
@@ -137,7 +149,10 @@ needSchema.index({ status: 1, deadline: 1 });
 needSchema.index({ category: 1, status: 1 });
 needSchema.index({ createdBy: 1 });
 needSchema.index({ urgency: -1 });
-needSchema.index({ 'location.coordinates.latitude': 1, 'location.coordinates.longitude': 1 });
+
+// Geospatial index for proximity queries ($near operator)
+// MongoDB requires GeoJSON format with 2dsphere index
+needSchema.index({ 'location.geoPoint': '2dsphere' });
 
 // Virtual for expired status
 needSchema.virtual('isExpired').get(function() {
