@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { syncGeoPoint } from '../utils/helpers.js';
 
 const needSchema = new mongoose.Schema({
   title: {
@@ -68,15 +69,17 @@ const needSchema = new mongoose.Schema({
       }
     },
     // GeoJSON format for MongoDB geospatial queries
+    // Filled automatically from `coordinates` (see the pre('save') hook and
+    // toGeoPoint). No defaults on purpose: a user/need without a location has
+    // NO geoPoint at all, instead of a half-empty point the index would reject.
     geoPoint: {
       type: {
         type: String,
-        enum: ['Point'],
-        default: 'Point'
+        enum: ['Point']
       },
       coordinates: {
         type: [Number], // [longitude, latitude]
-        index: '2dsphere'
+        default: undefined
       }
     }
   },
@@ -153,6 +156,11 @@ needSchema.index({ urgency: -1 });
 // Geospatial index for proximity queries ($near operator)
 // MongoDB requires GeoJSON format with 2dsphere index
 needSchema.index({ 'location.geoPoint': '2dsphere' });
+
+// Keep the GeoJSON point in sync with latitude/longitude on every save
+needSchema.pre('save', function() {
+  syncGeoPoint(this);
+});
 
 // Virtual for expired status
 needSchema.virtual('isExpired').get(function() {

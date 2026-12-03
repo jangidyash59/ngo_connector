@@ -1,7 +1,7 @@
 import { Need, Assignment, User, Notification } from '../models/index.js';
 import { rematchVolunteersForOpenNeeds } from '../services/matchingService.js';
 import { NOTIFICATION_TYPES } from '../config/constants.js';
-import { getPagination, formatPaginationResponse, calculateMatchingScore, isExpired } from '../utils/helpers.js';
+import { getPagination, formatPaginationResponse, calculateMatchingScore, isExpired, normalizeLocation, toGeoPoint } from '../utils/helpers.js';
 
 // @desc    Browse all open needs
 // @route   GET /api/volunteer/needs
@@ -38,24 +38,20 @@ export const browseNeeds = async (req, res, next) => {
       ];
     }
 
-    // If volunteer has location, filter by proximity
+    // If volunteer has location, only show needs within `radius` km.
+    // Uses the 2dsphere index on location.geoPoint (GeoJSON, [lng, lat]).
+    // $geoWithin + $centerSphere is used instead of $near because $near can't
+    // be used with countDocuments (needed for pagination) and would force a
+    // distance sort, overriding the sort the user picked.
     const volunteer = await User.findById(volunteerId);
-    if (
-      volunteer?.location?.coordinates?.longitude != null &&
-      volunteer?.location?.coordinates?.latitude != null
-    ) {
-      const maxDistance = radius * 1000; // Convert km to meters
+    const volunteerPoint = toGeoPoint(volunteer?.location?.coordinates);
+    const radiusKm = Number(radius);
 
-      filter['location.coordinates'] = {
-        $near: {
-          $geometry: {
-            type: 'Point',
-            coordinates: [
-              volunteer.location.coordinates.longitude,
-              volunteer.location.coordinates.latitude
-            ]
-          },
-          $maxDistance: maxDistance
+    if (volunteerPoint && Number.isFinite(radiusKm) && radiusKm > 0) {
+      const EARTH_RADIUS_KM = 6378.1;
+      filter['location.geoPoint'] = {
+        $geoWithin: {
+          $centerSphere: [volunteerPoint.coordinates, radiusKm / EARTH_RADIUS_KM]
         }
       };
     }
@@ -509,7 +505,7 @@ export const updateProfile = async (req, res, next) => {
         availability,
         preferredCauses: preferredCauses || [],
         experience,
-        location,
+        location: normalizeLocation(location),
         bio
       },
       { new: true, runValidators: true }

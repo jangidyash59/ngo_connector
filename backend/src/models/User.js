@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { syncGeoPoint } from '../utils/helpers.js';
 import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema({
@@ -89,15 +90,17 @@ const userSchema = new mongoose.Schema({
       longitude: Number
     },
     // GeoJSON format for MongoDB geospatial queries
+    // Filled automatically from `coordinates` (see the pre('save') hook and
+    // toGeoPoint). No defaults on purpose: a user/need without a location has
+    // NO geoPoint at all, instead of a half-empty point the index would reject.
     geoPoint: {
       type: {
         type: String,
-        enum: ['Point'],
-        default: 'Point'
+        enum: ['Point']
       },
       coordinates: {
         type: [Number], // [longitude, latitude]
-        index: '2dsphere'
+        default: undefined
       }
     }
   },
@@ -127,6 +130,14 @@ const userSchema = new mongoose.Schema({
   }
 }, {
   timestamps: true
+});
+
+// Geospatial index for "volunteers near this need" queries
+userSchema.index({ 'location.geoPoint': '2dsphere' });
+
+// Keep the GeoJSON point in sync with latitude/longitude on every save
+userSchema.pre('save', function() {
+  syncGeoPoint(this);
 });
 
 // Hash password before saving

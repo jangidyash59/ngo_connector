@@ -21,6 +21,45 @@ const toRad = (value) => {
   return (value * Math.PI) / 180;
 };
 
+// Convert { latitude, longitude } into a GeoJSON Point for MongoDB geo queries.
+// GeoJSON order is [longitude, latitude]. Returns undefined when coordinates
+// are missing or out of range, so we never store an invalid point (a broken
+// point would make the 2dsphere index reject the whole document).
+export const toGeoPoint = (coordinates) => {
+  const lat = Number(coordinates?.latitude);
+  const lng = Number(coordinates?.longitude);
+
+  if (
+    coordinates?.latitude == null || coordinates?.longitude == null ||
+    !Number.isFinite(lat) || !Number.isFinite(lng) ||
+    lat < -90 || lat > 90 || lng < -180 || lng > 180
+  ) {
+    return undefined;
+  }
+
+  return { type: 'Point', coordinates: [lng, lat] };
+};
+
+// Keep location.geoPoint in sync with location.coordinates on a document
+export const syncGeoPoint = (doc) => {
+  if (!doc.location) return;
+  const geoPoint = toGeoPoint(doc.location.coordinates);
+  if (geoPoint) {
+    doc.location.geoPoint = geoPoint;
+  } else if (doc.location.geoPoint !== undefined) {
+    doc.location.geoPoint = undefined;
+  }
+};
+
+// For findByIdAndUpdate (which skips save hooks): return a copy of a location
+// object with a correct geoPoint, ignoring any geoPoint the client sent.
+export const normalizeLocation = (location) => {
+  if (!location || typeof location !== 'object') return location;
+  const { geoPoint: _ignored, ...rest } = location;
+  const geoPoint = toGeoPoint(rest.coordinates);
+  return geoPoint ? { ...rest, geoPoint } : rest;
+};
+
 // Calculate Jaccard similarity between two arrays
 export const jaccardSimilarity = (arr1, arr2) => {
   if (!arr1 || !arr2 || arr1.length === 0 || arr2.length === 0) {
@@ -187,6 +226,9 @@ export const generateRandomString = (length = 10) => {
 };
 
 export default {
+  toGeoPoint,
+  syncGeoPoint,
+  normalizeLocation,
   calculateDistance,
   jaccardSimilarity,
   calculateSkillScore,

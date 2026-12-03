@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { User } from '../models/index.js';
+import { normalizeLocation } from '../utils/helpers.js';
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -161,7 +162,7 @@ export const updateProfile = async (req, res, next) => {
       name: req.body.name,
       phone: req.body.phone,
       bio: req.body.bio,
-      location: req.body.location
+      location: normalizeLocation(req.body.location)
     };
 
     // Role-specific updates
