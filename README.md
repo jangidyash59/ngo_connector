@@ -462,12 +462,12 @@ Password: Test123!
 
 **Health Check:**
 ```bash
-curl https://ngo-connector-backend.onrender.com/health
+curl https://ngo-connect-api.onrender.com/health
 ```
 
 **Register User:**
 ```bash
-curl -X POST https://ngo-connector-backend.onrender.com/api/auth/register \
+curl -X POST https://ngo-connect-api.onrender.com/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Test User",
@@ -479,7 +479,7 @@ curl -X POST https://ngo-connector-backend.onrender.com/api/auth/register \
 
 **Login:**
 ```bash
-curl -X POST https://ngo-connector-backend.onrender.com/api/auth/login \
+curl -X POST https://ngo-connect-api.onrender.com/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "test@example.com",
@@ -489,7 +489,7 @@ curl -X POST https://ngo-connector-backend.onrender.com/api/auth/login \
 
 **Fetch Needs (with token):**
 ```bash
-curl https://ngo-connector-backend.onrender.com/api/volunteer/needs \
+curl https://ngo-connect-api.onrender.com/api/volunteer/needs \
   -H "Authorization: Bearer YOUR_TOKEN_HERE"
 ```
 
