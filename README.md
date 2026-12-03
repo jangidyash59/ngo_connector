@@ -348,12 +348,15 @@ REACT_APP_SOCKET_URL=http://localhost:5000
 
 ## 🚀 Deployment
 
-### Backend (e.g., Render, Heroku)
-1. Create new web service
-2. Connect repository
-3. Set environment variables
-4. Build command: `npm install`
-5. Start command: `npm start`
+### Backend (Render, Docker runtime)
+The API is deployed from `backend/Dockerfile`, the same image `docker compose` builds locally. `backend/render.yaml` describes the service (`runtime: docker`, `rootDir: backend`, health check on `/health`).
+
+1. New → Web Service → connect the repository
+2. Language/Runtime: **Docker**, Root Directory: `backend` (Render finds `./Dockerfile` there)
+3. Health Check Path: `/health`
+4. Set the environment variables listed in `backend/render.yaml` (`MONGODB_URI`, `JWT_SECRET`, `FRONTEND_URL`, …)
+
+For an existing Node service: Settings → change the runtime to Docker and set Root Directory to `backend`. The service keeps its URL.
 
 ### Frontend (e.g., Vercel, Netlify)
 1. Connect repository

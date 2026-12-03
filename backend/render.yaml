@@ -1,11 +1,14 @@
 services:
   - type: web
     name: ngo-connect-api
-    env: node
+    # Built from backend/Dockerfile (the same image docker-compose uses).
+    runtime: docker
+    rootDir: backend              # paths below are relative to this folder
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
     region: oregon
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
     envVars:
       - key: NODE_ENV
         value: production

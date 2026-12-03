@@ -23,11 +23,16 @@ RUN npm run build
 
 # ---------- Stage 2: serve the static files with nginx ----------
 # The final image has only nginx + the built files (no Node, no node_modules).
-FROM nginx:1.27-alpine
+# nginx-unprivileged runs as a non-root user (uid 101), so it listens on
+# 8080 instead of 80 (ports below 1024 need root).
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://localhost:8080/healthz || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
