@@ -209,6 +209,14 @@ cp .env.example .env        # set JWT_SECRET (GROQ_API_KEY is optional)
 docker compose up --build
 ```
 
+Or skip the build and use the published images from Docker Hub ([backend](https://hub.docker.com/r/jangidworld/ngo-connector-backend), [frontend](https://hub.docker.com/r/jangidworld/ngo-connector-frontend)):
+
+```bash
+cp .env.example .env
+docker compose pull
+docker compose up -d
+```
+
 - Frontend: http://localhost:3000
 - API: http://localhost:5000 (health check at `/health`)
 - MongoDB: `mongodb://localhost:27017/ngo_connect`

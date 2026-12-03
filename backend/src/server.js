@@ -4,6 +4,7 @@ import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import connectDB from './config/database.js';
 import { User } from './models/index.js';
 import { errorHandler, notFound } from './middleware/error.js';
@@ -55,10 +56,17 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Health check route
+// Health check used by Docker HEALTHCHECK, docker compose and Render.
+// Returns 503 when MongoDB isn't connected, so a container that can't reach
+// its database is reported unhealthy (and isn't sent traffic) instead of
+// looking fine while every real request fails.
 app.get('/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Server is running',
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    success: dbConnected,
+    message: dbConnected ? 'Server is running' : 'Database not connected',
+    database: dbConnected ? 'connected' : 'disconnected',
+    uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString()
   });
 });
@@ -147,7 +155,7 @@ httpServer.listen(PORT, () => {
 ║                                                           ║
 ║   📍 Port: ${PORT}                                         ║
 ║   🌍 Environment: ${process.env.NODE_ENV || 'development'}                        ║
-║   📊 Database: MongoDB Connected                          ║
+║   📊 Database: see /health (connecting...)                ║
 ║   🔌 WebSocket: Socket.IO Active                          ║
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝

@@ -1,7 +1,8 @@
 # Run the whole stack locally with one command:
 #
 #   cp .env.example .env      # then set JWT_SECRET (and GROQ_API_KEY if you have one)
-#   docker compose up --build
+#   docker compose up --build                  # build locally
+#   docker compose pull && docker compose up   # or use the images from Docker Hub
 #
 #   Frontend → http://localhost:3000
 #   API      → http://localhost:5000  (health check: /health)
@@ -22,6 +23,8 @@ services:
       retries: 5
 
   backend:
+    # Published on Docker Hub; `docker compose pull` gets it without building
+    image: ${DOCKERHUB_USER:-jangidworld}/ngo-connector-backend:latest
     build: ./backend
     restart: unless-stopped
     depends_on:
@@ -44,6 +47,7 @@ services:
       - uploads:/app/uploads
 
   frontend:
+    image: ${DOCKERHUB_USER:-jangidworld}/ngo-connector-frontend:latest
     build:
       context: ./frontend
       args:

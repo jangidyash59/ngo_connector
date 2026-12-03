@@ -1,10 +1,13 @@
 # ---------- Stage 1: build the React app ----------
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# BuildKit cache mount: downloaded packages are kept between builds, so a
+# rebuild (or a retry after a network error) doesn't download everything again.
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-maxtimeout=120000
 
 COPY public ./public
 COPY src ./src
@@ -32,7 +35,9 @@ COPY --from=build /app/build /usr/share/nginx/html
 
 EXPOSE 8080
 
+# 127.0.0.1, not localhost: inside the container localhost resolves to IPv6 ::1
+# first, which the server may not listen on, so the check would fail.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://localhost:8080/healthz || exit 1
+  CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
