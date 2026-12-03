@@ -1,0 +1,61 @@
+# Run the whole stack locally with one command:
+#
+#   cp .env.example .env      # then set JWT_SECRET (and GROQ_API_KEY if you have one)
+#   docker compose up --build
+#
+#   Frontend → http://localhost:3000
+#   API      → http://localhost:5000  (health check: /health)
+#   MongoDB  → mongodb://localhost:27017/ngo_connect
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      # "mongo" is the service name above; Docker's network resolves it
+      MONGODB_URI: mongodb://mongo:27017/ngo_connect
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRE: ${JWT_EXPIRE:-30d}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      PHOTON_API_URL: https://photon.komoot.io
+      # The browser's origin, for CORS (Express and Socket.IO)
+      FRONTEND_URL: http://localhost:3000
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Called from the user's browser, so localhost = the host machine
+        REACT_APP_API_URL: http://localhost:5000/api
+        REACT_APP_SOCKET_URL: http://localhost:5000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  mongo-data:
+  uploads:

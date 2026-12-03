@@ -200,6 +200,23 @@ ngo_connector/
 
 ## 🛠️ Installation & Setup
 
+### Quick start with Docker (recommended)
+
+Runs MongoDB, the API and the React app with one command (needs Docker Desktop or Docker Engine with Compose):
+
+```bash
+cp .env.example .env        # set JWT_SECRET (GROQ_API_KEY is optional)
+docker compose up --build
+```
+
+- Frontend: http://localhost:3000
+- API: http://localhost:5000 (health check at `/health`)
+- MongoDB: `mongodb://localhost:27017/ngo_connect`
+
+Data and uploaded files are kept in Docker volumes between restarts. Stop with `docker compose down` (add `-v` to delete the data too).
+
+### Manual setup
+
 ### Prerequisites
 - Node.js (v14 or higher)
 - MongoDB (v4.4 or higher)
@@ -348,6 +365,10 @@ REACT_APP_SOCKET_URL=http://localhost:5000
 1. Create cluster
 2. Get connection string
 3. Update `MONGODB_URI` in backend .env
+4. If the database has users or needs saved by an older version, run this once so location search can find them:
+   ```bash
+   cd backend && npm run backfill:geo
+   ```
 
 ## 🧪 Quick Testing Guide
 
