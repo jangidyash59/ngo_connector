@@ -3,7 +3,9 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
+import jwt from 'jsonwebtoken';
 import connectDB from './config/database.js';
+import { User } from './models/index.js';
 import { errorHandler, notFound } from './middleware/error.js';
 
 // Import routes
@@ -87,25 +89,41 @@ app.get('/', (req, res) => {
   });
 });
 
+// Socket.IO authentication: every connection must present a valid JWT.
+// The client sends it as `io(url, { auth: { token } })`. The user ID comes
+// from the verified token, never from the client, so nobody can join
+// another user's private room.
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    if (!token) {
+      return next(new Error('Authentication required'));
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id).select('_id role isActive');
+
+    if (!user || !user.isActive) {
+      return next(new Error('User not found or inactive'));
+    }
+
+    socket.userId = user._id.toString();
+    socket.userRole = user.role;
+    next();
+  } catch (error) {
+    next(new Error('Invalid or expired token'));
+  }
+});
+
 // Socket.IO connection handling
 io.on('connection', (socket) => {
-  console.log(`✅ User connected: ${socket.id}`);
+  // Join the user's private room automatically. All tabs/devices of the same
+  // user share this room, so one emit reaches all of them.
+  socket.join(`user_${socket.userId}`);
+  console.log(`✅ User ${socket.userId} connected (${socket.id})`);
 
-  // Join user-specific room
-  socket.on('join', (userId) => {
-    socket.join(`user_${userId}`);
-    console.log(`User ${userId} joined their room`);
-  });
-
-  // Leave room
-  socket.on('leave', (userId) => {
-    socket.leave(`user_${userId}`);
-    console.log(`User ${userId} left their room`);
-  });
-
-  // Disconnect
   socket.on('disconnect', () => {
-    console.log(`❌ User disconnected: ${socket.id}`);
+    console.log(`❌ User ${socket.userId} disconnected (${socket.id})`);
   });
 });
 

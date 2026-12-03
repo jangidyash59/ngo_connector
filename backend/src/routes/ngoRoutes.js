@@ -10,6 +10,12 @@ import {
   updateAssignmentStatus,
   getAnalytics
 } from '../controllers/ngoController.js';
+import {
+  getNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  getUnreadCount
+} from '../controllers/volunteerController.js';
 import { protect, authorize } from '../middleware/auth.js';
 import {
   createNeedValidation,
@@ -41,5 +47,11 @@ router.put('/assignments/:id', updateAssignmentValidation, updateAssignmentStatu
 
 // Analytics
 router.get('/analytics', getAnalytics);
+
+// Notifications (same handlers as volunteers: they only read req.user._id)
+router.get('/notifications', paginationValidation, getNotifications);
+router.get('/notifications/count/unread', getUnreadCount);
+router.put('/notifications/mark-all-read', markAllNotificationsAsRead);
+router.put('/notifications/:id/read', mongoIdValidation(), markNotificationAsRead);
 
 export default router;

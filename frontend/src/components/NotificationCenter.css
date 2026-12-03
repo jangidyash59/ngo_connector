@@ -223,3 +223,14 @@
     font-size: 0.75rem;
   }
 }
+
+/* Short "ring" when a real-time notification arrives */
+.bell-button.has-new {
+  animation: bell-ring 0.6s ease-in-out 2;
+}
+
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(15deg); }
+  75% { transform: rotate(-15deg); }
+}
